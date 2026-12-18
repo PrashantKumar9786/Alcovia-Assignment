@@ -2,7 +2,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const LOG_FILE = path.join(__dirname, "..", "actions_log.jsonl");
+// Tests set ACTIONS_LOG_FILE so parallel test files never share one log
+const LOG_FILE =
+  process.env.ACTIONS_LOG_FILE ||
+  path.join(__dirname, "..", "actions_log.jsonl");
 
 const read = (name) =>
   JSON.parse(

@@ -1,10 +1,9 @@
 const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
-const path = require("node:path");
-const { start, stop, call, reset } = require("./helpers");
+const { start, stop, call, reset, LOG_FILE } = require("./helpers");
 
-const LOG = path.join(__dirname, "..", "actions_log.jsonl");
+const LOG = LOG_FILE;
 const logLines = () =>
   fs
     .readFileSync(LOG, "utf8")
