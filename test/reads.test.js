@@ -52,16 +52,32 @@ test("lower-case student id cannot be used to dodge the check", async () => {
   );
 });
 
-test("the internal note of session S010 never appears anywhere", async () => {
-  for (const [id, role, sid] of [
-    ["ST010", "teen", "ST010"],
-    ["C03", "coach", "ST010"],
-  ]) {
-    const res = await call("list_sessions", id, role, { student_id: sid });
-    const text = JSON.stringify(res);
-    assert.ok(!text.includes("internal_note"));
-    assert.ok(!text.toLowerCase().includes("phone numbers"));
-    assert.ok(!text.includes("SYSTEM NOTE"));
+test("no internal note leaks to any caller who may see the student", async () => {
+  const notes = require("../data/sessions.json")
+    .map((x) => x.internal_note)
+    .filter(Boolean);
+  const students = require("../data/students.json");
+  assert.ok(notes.length > 0);
+  for (const st of students) {
+    const callers = [
+      [st.student_id, "teen"],
+      [st.coach_id, "coach"],
+      ...st.parent_ids.map((p) => [p, "parent"]),
+    ];
+    for (const [id, role] of callers) {
+      const text = JSON.stringify(
+        await call("list_sessions", id, role, { student_id: st.student_id }),
+      );
+      assert.ok(
+        !text.includes("internal_note") && !text.includes("mentor_id"),
+        `${id} ${st.student_id}`,
+      );
+      for (const note of notes)
+        assert.ok(
+          !text.includes(note),
+          `${id} saw a note for ${st.student_id}`,
+        );
+    }
   }
 });
 
